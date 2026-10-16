@@ -1,0 +1,6 @@
+@Unitra.Api_HostAddress = http://localhost:5158
+
+GET {{Unitra.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

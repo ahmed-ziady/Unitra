@@ -1,0 +1,780 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unitra | Identity Development Tracker</title>
+
+<style>
+:root {
+    --bg: #0b1120;
+    --card: #151e30;
+    --border: #29364b;
+    --text: #e5eaf2;
+    --muted: #94a3b8;
+    --primary: #6366f1;
+    --success: #22c55e;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    line-height: 1.6;
+}
+
+.container {
+    max-width: 1050px;
+    margin: auto;
+    padding: 35px 20px;
+}
+
+header { margin-bottom: 30px; }
+
+h1 {
+    font-size: 30px;
+    margin-bottom: 5px;
+}
+
+.subtitle { color: var(--muted); }
+
+.dashboard {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 25px;
+    margin-bottom: 25px;
+}
+
+.stats {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.percentage {
+    font-size: 35px;
+    font-weight: bold;
+    color: var(--success);
+}
+
+.progress {
+    height: 9px;
+    background: #29364b;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 15px;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0;
+    background: var(--success);
+    border-radius: 20px;
+    transition: width .3s ease;
+}
+
+.toolbar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+input[type="search"] {
+    flex: 1;
+    min-width: 180px;
+    background: var(--card);
+    color: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    outline: none;
+}
+
+button {
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 16px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+button:hover { opacity: .85; }
+
+button.danger { background: #991b1b; }
+
+.phase {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 14px;
+    overflow: hidden;
+}
+
+.phase-header {
+    padding: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.phase-header:hover { background: #1c2940; }
+
+.phase-title {
+    font-weight: 600;
+    font-size: 16px;
+}
+
+.phase-count {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.phase-progress {
+    height: 4px;
+    background: #29364b;
+}
+
+.phase-progress-fill {
+    height: 100%;
+    background: var(--primary);
+    transition: width .3s;
+}
+
+.tasks {
+    padding: 10px 20px 20px;
+    border-top: 1px solid var(--border);
+}
+
+.tasks.hidden { display: none; }
+
+.task {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border-bottom: 1px solid #253047;
+    cursor: pointer;
+}
+
+.task:last-child { border-bottom: none; }
+
+.task:hover { background: #1c2940; }
+
+.task input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--success);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.task.completed span {
+    color: var(--muted);
+    text-decoration: line-through;
+}
+
+.phase.finished { border-color: var(--success); }
+
+footer {
+    text-align: center;
+    color: var(--muted);
+    margin-top: 40px;
+    font-size: 13px;
+}
+
+@media(max-width:600px) {
+    h1 { font-size: 23px; }
+    .container { padding: 20px 12px; }
+    .phase-header { padding: 15px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <h1>Unitra Identity Module</h1>
+    <div class="subtitle">
+        Clean Architecture • CQRS • ASP.NET Core Identity
+    </div>
+    <p class="subtitle">
+        Development Roadmap & Implementation Checklist
+    </p>
+</header>
+
+<div class="dashboard">
+    <div class="stats">
+        <div>
+            <strong>Overall Progress</strong>
+            <div class="subtitle" id="progressText">0 tasks completed</div>
+        </div>
+        <div class="percentage" id="percentage">0%</div>
+    </div>
+    <div class="progress">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+</div>
+
+<div class="toolbar">
+    <input type="search" id="search" placeholder="Search features...">
+    <button onclick="expandAll()">Expand All</button>
+    <button onclick="collapseAll()">Collapse All</button>
+    <button onclick="exportProgress()">Export Progress</button>
+    <button onclick="document.getElementById('importFile').click()">Import</button>
+    <button class="danger" onclick="resetProgress()">Reset</button>
+    <input type="file" id="importFile" accept=".json" hidden>
+</div>
+
+<main id="checklist"></main>
+
+<footer>
+    Unitra Identity Module — Implementation Tracker
+    <p>Your progress is automatically saved in this browser.</p>
+</footer>
+
+</div>
+
+<script>
+
+const phases = [
+
+{
+ title:"01 — Solution Setup",
+ tasks:[
+ "Create Clean Architecture solution structure",
+ "Configure project references",
+ "Install required NuGet packages",
+ "Implement Error.cs",
+ "Implement Result.cs",
+ "Implement Result<T>"
+ ]
+},
+
+{
+ title:"02 — Domain Layer",
+ tasks:[
+ "Implement Resident Entity",
+ "Implement StaffMember Entity",
+ "Implement StaffType Enum"
+ ]
+},
+
+{
+ title:"03 — Identity Models",
+ tasks:[
+ "Implement ApplicationUser",
+ "Implement ApplicationRole",
+ "Implement RefreshToken Entity",
+ "Implement UserOtp Entity"
+ ]
+},
+
+{
+ title:"04 — Database & EF Core",
+ tasks:[
+ "Implement UnitraDbContext",
+ "Configure ASP.NET Identity mappings",
+ "Configure Resident mapping",
+ "Configure StaffMember mapping",
+ "Configure RefreshToken mapping",
+ "Configure UserOtp mapping",
+ "Configure SQL Server connection",
+ "Create Initial Migration",
+ "Apply Migration to Database"
+ ]
+},
+
+{
+ title:"05 — Security Foundation",
+ tasks:[
+ "Implement UnitraRoles",
+ "Implement UnitraPermissions",
+ "Implement RolePermissionMap",
+ "Implement AuthResponse",
+ "Implement ApplicationUserInfo",
+ "Implement IIdentityService",
+ "Implement ITokenService",
+ "Implement ICurrentUser"
+ ]
+},
+
+{
+ title:"06 — Configuration & Dependency Injection",
+ tasks:[
+ "Implement JwtOptions",
+ "Implement OtpOptions",
+ "Configure ASP.NET Identity",
+ "Configure Password Rules",
+ "Configure Identity Lockout Options",
+ "Configure Application Dependency Injection",
+ "Configure Infrastructure Dependency Injection",
+ "Configure JWT Authentication",
+ "Configure Authorization Policies",
+ "Configure Program.cs",
+ "Configure appsettings.json",
+ "Configure User Secrets"
+ ]
+},
+
+{
+ title:"07 — Identity Service",
+ tasks:[
+ "Implement IdentityService",
+ "Implement CreateUserAsync",
+ "Implement ValidateCredentialsAsync",
+ "Implement GetRolesAsync",
+ "Implement GetPermissionsAsync",
+ "Implement CurrentUser Service"
+ ]
+},
+
+{
+ title:"08 — JWT & Token Service",
+ tasks:[
+ "Implement TokenService",
+ "Implement CreateAccessToken",
+ "Implement CreateRefreshToken",
+ "Implement HashRefreshToken",
+ "Implement CreateAuthResponseAsync",
+ "Implement Refresh Token Database Storage"
+ ]
+},
+
+{
+ title:"09 — Login Feature",
+ tasks:[
+ "Implement LoginCommand",
+ "Implement LoginCommandValidator",
+ "Implement LoginCommandHandler",
+ "Implement LoginRequest DTO",
+ "Implement Login API Endpoint",
+ "Implement Get Current User (Me) Endpoint"
+ ]
+},
+
+{
+ title:"10 — Refresh Token Feature",
+ tasks:[
+ "Implement RefreshAsync",
+ "Implement Refresh Token Rotation",
+ "Implement RefreshTokenCommand",
+ "Implement RefreshTokenCommandHandler",
+ "Implement RefreshTokenRequest DTO",
+ "Implement Refresh Token API Endpoint"
+ ]
+},
+
+{
+ title:"11 — Logout Features",
+ tasks:[
+ "Implement RevokeAsync",
+ "Implement LogoutCommand",
+ "Implement LogoutCommandHandler",
+ "Implement Logout API Endpoint",
+ "Implement RevokeAllAsync",
+ "Implement LogoutAllCommand",
+ "Implement LogoutAllCommandHandler",
+ "Implement Logout All Devices API Endpoint"
+ ]
+},
+
+{
+ title:"12 — Admin Creates Users",
+ tasks:[
+ "Implement CreateUserCommand",
+ "Implement CreateUserCommandHandler",
+ "Implement CreateUserRequest DTO",
+ "Implement AdminUsersController",
+ "Implement Create User API Endpoint",
+ "Protect Admin Endpoint with SystemAdmin Role"
+ ]
+},
+
+{
+ title:"13 — Password Management",
+ tasks:[
+ "Implement ChangePasswordAsync",
+ "Implement ChangePasswordCommand",
+ "Implement ChangePasswordCommandHandler",
+ "Implement Change Password Endpoint",
+ "Implement GeneratePasswordResetTokenAsync",
+ "Implement ForgotPasswordCommand",
+ "Implement ForgotPasswordCommandHandler",
+ "Implement Forgot Password Endpoint",
+ "Implement ResetPasswordAsync",
+ "Implement ResetPasswordCommand",
+ "Implement ResetPasswordCommandHandler",
+ "Implement Reset Password Endpoint",
+ "Implement MustChangePassword Flow"
+ ]
+},
+
+{
+ title:"14 — Email Verification",
+ tasks:[
+ "Implement GenerateEmailConfirmationTokenAsync",
+ "Implement SendEmailVerificationCommand",
+ "Implement SendEmailVerificationCommandHandler",
+ "Implement Email Verification Delivery",
+ "Implement ConfirmEmailAsync",
+ "Implement VerifyEmailCommand",
+ "Implement VerifyEmailCommandHandler",
+ "Implement Verify Email Endpoint"
+ ]
+},
+
+{
+ title:"15 — OTP",
+ tasks:[
+ "Implement OTP Generation",
+ "Implement OTP Hashing",
+ "Implement OTP Database Storage",
+ "Implement SendOtpCommand",
+ "Implement SendOtpCommandHandler",
+ "Implement OTP Delivery",
+ "Implement VerifyOtpCommand",
+ "Implement VerifyOtpCommandHandler",
+ "Implement OTP Expiration",
+ "Implement OTP Max Attempts",
+ "Implement OTP Consumed State"
+ ]
+},
+
+{
+ title:"16 — User Management & Authorization",
+ tasks:[
+ "Implement AssignRoleCommand",
+ "Implement AssignRoleCommandHandler",
+ "Implement Assign Role Endpoint",
+ "Implement DeactivateUserAsync",
+ "Implement DeactivateUserCommand",
+ "Implement DeactivateUserCommandHandler",
+ "Implement ReactivateUserAsync",
+ "Implement ReactivateUserCommand",
+ "Implement ReactivateUserCommandHandler",
+ "Implement Deactivate User Endpoint",
+ "Implement Reactivate User Endpoint",
+ "Apply Permission-Based Authorization"
+ ]
+},
+
+{
+ title:"17 — Profile Management",
+ tasks:[
+ "Implement UpdateMyProfileCommand",
+ "Implement UpdateMyProfileCommandHandler",
+ "Implement Update My Profile Endpoint"
+ ]
+},
+
+{
+ title:"18 — Resident Account Integration",
+ tasks:[
+ "Implement CreateResidentWithAccountCommand",
+ "Implement CreateResidentWithAccountCommandHandler",
+ "Create ApplicationUser for Resident",
+ "Assign Resident Role",
+ "Create Resident Business Record",
+ "Link Resident.UserId with ApplicationUser.Id",
+ "Create Occupancy for Unit",
+ "Return Temporary Password / Invitation Information",
+ "Implement Create Resident With Account Endpoint"
+ ]
+},
+
+{
+ title:"19 — Final Integration & Testing",
+ tasks:[
+ "Test Login",
+ "Test Invalid Credentials",
+ "Test Account Lockout",
+ "Test JWT Authentication",
+ "Test Role Authorization",
+ "Test Permission Authorization",
+ "Test Refresh Token Rotation",
+ "Test Logout",
+ "Test Logout All Devices",
+ "Test Password Management",
+ "Test Email Verification",
+ "Test OTP",
+ "Test Admin User Management",
+ "Test Resident Account Creation",
+ "Test Complete Identity Flow End-to-End"
+ ]
+}
+
+];
+
+const STORAGE_KEY = "unitra-identity-progress-v1";
+
+let saved = {};
+
+try {
+    saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+} catch {
+    saved = {};
+}
+
+function taskId(phaseIndex, taskIndex) {
+    return `${phaseIndex}-${taskIndex}`;
+}
+
+function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+}
+
+function render() {
+
+    const container = document.getElementById("checklist");
+    container.innerHTML = "";
+
+    phases.forEach((phase, pi) => {
+
+        const section = document.createElement("section");
+        section.className = "phase";
+
+        const completed = phase.tasks.filter((_, ti) =>
+            saved[taskId(pi,ti)]
+        ).length;
+
+        const percent = Math.round(
+            completed / phase.tasks.length * 100
+        );
+
+        if (percent === 100) section.classList.add("finished");
+
+        const header = document.createElement("div");
+        header.className = "phase-header";
+
+        const heading = document.createElement("div");
+
+        const title = document.createElement("div");
+        title.className = "phase-title";
+        title.textContent = phase.title;
+
+        const count = document.createElement("div");
+        count.className = "phase-count";
+        count.textContent = `${completed} / ${phase.tasks.length} completed`;
+
+        heading.append(title,count);
+
+        const arrow = document.createElement("span");
+        arrow.textContent = "▼";
+
+        header.append(heading,arrow);
+
+        const bar = document.createElement("div");
+        bar.className = "phase-progress";
+
+        const fill = document.createElement("div");
+        fill.className = "phase-progress-fill";
+        fill.style.width = percent + "%";
+
+        bar.append(fill);
+
+        const tasks = document.createElement("div");
+        tasks.className = "tasks hidden";
+
+        header.onclick = () => {
+            tasks.classList.toggle("hidden");
+            arrow.textContent = tasks.classList.contains("hidden")
+                ? "▼" : "▲";
+        };
+
+        phase.tasks.forEach((task,ti) => {
+
+            const id = taskId(pi,ti);
+
+            const label = document.createElement("label");
+            label.className = "task";
+
+            const checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.checked = !!saved[id];
+
+            const text = document.createElement("span");
+            text.textContent = task;
+
+            if (checkbox.checked) label.classList.add("completed");
+
+            checkbox.onchange = () => {
+                saved[id] = checkbox.checked;
+                save();
+                updateProgress();
+
+                label.classList.toggle("completed", checkbox.checked);
+
+                const current = phase.tasks.filter((_,index) =>
+                    saved[taskId(pi,index)]
+                ).length;
+
+                count.textContent = `${current} / ${phase.tasks.length} completed`;
+                fill.style.width = (current / phase.tasks.length * 100) + "%";
+
+                section.classList.toggle(
+                    "finished",
+                    current === phase.tasks.length
+                );
+            };
+
+            label.append(checkbox,text);
+            tasks.append(label);
+        });
+
+        section.append(header,bar,tasks);
+        container.append(section);
+    });
+
+    updateProgress();
+}
+
+function updateProgress() {
+
+    const total = phases.reduce(
+        (sum,p) => sum + p.tasks.length, 0
+    );
+
+    let completed = 0;
+
+    phases.forEach((phase,pi) => {
+        phase.tasks.forEach((_,ti) => {
+            if (saved[taskId(pi,ti)]) completed++;
+        });
+    });
+
+    const percent = Math.round(completed / total * 100);
+
+    document.getElementById("percentage").textContent = percent + "%";
+    document.getElementById("progressFill").style.width = percent + "%";
+    document.getElementById("progressText").textContent =
+        `${completed} of ${total} tasks completed`;
+}
+
+function expandAll() {
+    document.querySelectorAll(".tasks").forEach(el =>
+        el.classList.remove("hidden")
+    );
+    document.querySelectorAll(".phase-header > span").forEach(el =>
+        el.textContent = "▲"
+    );
+}
+
+function collapseAll() {
+    document.querySelectorAll(".tasks").forEach(el =>
+        el.classList.add("hidden")
+    );
+    document.querySelectorAll(".phase-header > span").forEach(el =>
+        el.textContent = "▼"
+    );
+}
+
+function resetProgress() {
+    if (!confirm("Reset all checklist progress?")) return;
+
+    saved = {};
+    save();
+    render();
+}
+
+function exportProgress() {
+    const blob = new Blob(
+        [JSON.stringify(saved,null,2)],
+        {type:"application/json"}
+    );
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+
+    a.href = url;
+    a.download = "unitra-progress.json";
+    a.click();
+
+    URL.revokeObjectURL(url);
+}
+
+document.getElementById("importFile").onchange = async function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    try {
+        const data = JSON.parse(await file.text());
+
+        if (!data || typeof data !== "object" || Array.isArray(data)) {
+            throw new Error("Invalid progress file");
+        }
+
+        const validIds = new Set();
+
+        phases.forEach((phase,pi) =>
+            phase.tasks.forEach((_,ti) =>
+                validIds.add(taskId(pi,ti))
+            )
+        );
+
+        saved = {};
+
+        for (const [id,value] of Object.entries(data)) {
+            if (validIds.has(id) && value === true) {
+                saved[id] = true;
+            }
+        }
+
+        save();
+        render();
+
+        alert("Progress imported successfully!");
+
+    } catch {
+        alert("Invalid JSON progress file.");
+    }
+
+    e.target.value = "";
+};
+
+document.getElementById("search").oninput = function(e) {
+
+    const query = e.target.value.toLowerCase().trim();
+
+    document.querySelectorAll(".phase").forEach((section,pi) => {
+
+        const phase = phases[pi];
+
+        const titleMatch = phase.title.toLowerCase().includes(query);
+
+        let matches = 0;
+
+        section.querySelectorAll(".task").forEach((element,ti) => {
+
+            const match = titleMatch ||
+                phase.tasks[ti].toLowerCase().includes(query);
+
+            element.style.display = match ? "flex" : "none";
+
+            if (match) matches++;
+        });
+
+        section.style.display = matches ? "block" : "none";
+
+        if (query) {
+            section.querySelector(".tasks").classList.remove("hidden");
+        }
+    });
+};
+
+render();
+
+</script>
+</body>
+</html>

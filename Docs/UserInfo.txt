@@ -1,0 +1,12 @@
+{
+  "fullName": "Ahmed Hemly Mohammed",
+  "email": "AhmedZiady21@gmail.com",
+  "phoneNumber": "01287249006",
+  "password": "Adsa4@sdfdfas",
+  "role": "Resident"
+}
+
+{
+  "email": "AhmedZiady21@gmail.com",
+  "password": "Adsa4@sdfdfas"
+}

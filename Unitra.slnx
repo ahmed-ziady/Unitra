@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="Unitra.Api/Unitra.Api.csproj" />
+  <Project Path="Unitra.Application/Unitra.Application.csproj" />
+  <Project Path="Unitra.Domain/Unitra.Domain.csproj" />
+  <Project Path="Unitra.Infrastructure/Unitra.Infrastructure.csproj" />
+  <Project Path="Unitra.SharedKernal/Unitra.SharedKernel.csproj" />
+</Solution>
